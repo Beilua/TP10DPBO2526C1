@@ -1,0 +1,8 @@
+<a href="index.php?entity={{entity}}&amp;action=edit&amp;id={{id}}" class="btn btn-sm btn-edit">Edit</a>
+{{extra}}
+<form method="post" action="index.php?entity={{entity}}" onsubmit="return confirm('Delete this record?');">
+    <input type="hidden" name="action" value="delete">
+    <input type="hidden" name="id" value="{{id}}">
+    <input type="hidden" name="csrf" value="{{token}}">
+    <button type="submit" class="btn btn-sm btn-delete">Delete</button>
+</form>

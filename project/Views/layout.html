@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{title}} | Guitar Loan</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="site-header">
+            <div class="brand-centered">
+                <a href="index.php" class="brand-link" aria-label="Guitar Loan home">
+                    <span class="brand-title-word">Guitar</span>
+                    <img src="assets/logo.png" alt="" class="brand-logo">
+                    <span class="brand-title-word">Loan</span>
+                </a>
+            </div>
+        </header>
+        <nav class="navigation" aria-label="Main navigation">
+            <div class="nav-container">
+                <a href="index.php" class="nav-link" aria-current="{{dashboard_current}}">Dashboard</a>
+                <a href="index.php?entity=guitars" class="nav-link" aria-current="{{guitars_current}}">Guitars</a>
+                <a href="index.php?entity=types" class="nav-link" aria-current="{{types_current}}">Guitar Types</a>
+                <a href="index.php?entity=customers" class="nav-link" aria-current="{{customers_current}}">Customers</a>
+                <a href="index.php?entity=loans" class="nav-link" aria-current="{{loans_current}}">Loans</a>
+            </div>
+        </nav>
+        <main class="content">
+            {{notice}}
+            {{content}}
+        </main>
+        <footer class="site-footer">
+            <p>&copy; {{year}} Guitar Loan &bull; Guitar Rental Management System</p>
+        </footer>
+    </div>
+</body>
+</html>

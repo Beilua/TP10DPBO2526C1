@@ -1,0 +1,31 @@
+<section class="hero">
+    <h1>Guitar Rental Dashboard</h1>
+    <p>Track guitar stock, customers, and rental transactions.</p>
+</section>
+<section class="stats-grid" aria-label="Rental statistics">
+    <div class="stat-card">
+        <span class="stat-label">Guitar Models</span>
+        <div class="stat-number">{{guitar_count}}</div>
+        <div class="stat-subtext">{{available}} units available</div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Registered Customers</span>
+        <div class="stat-number">{{customer_count}}</div>
+    </div>
+    <div class="stat-card stat-card-highlight">
+        <span class="stat-label">Active Rentals</span>
+        <div class="stat-number">{{active_count}}</div>
+        <div class="stat-subtext">{{overdue_count}} overdue</div>
+    </div>
+    <div class="stat-card">
+        <span class="stat-label">Completed Returns</span>
+        <div class="stat-number">{{returned_count}}</div>
+    </div>
+</section>
+<section class="card table-card">
+    <div class="card-header">
+        <div class="card-header-title"><h2>Recent Rental Transactions</h2></div>
+        <a href="index.php?entity=loans" class="btn btn-sm btn-secondary">View all loans &rarr;</a>
+    </div>
+    {{transactions}}
+</section>
