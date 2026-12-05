@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+// loan model
 final class Loan extends Model
 {
+    // list loans with status
     public function all(): array
     {
         return $this->run(
@@ -19,13 +21,16 @@ final class Loan extends Model
         )->fetchAll();
     }
 
+    // find loan by id
     public function find(int $id): array
     {
         return $this->one('SELECT * FROM loans WHERE id = ?', [$id]);
     }
 
+    // save loan data
     public function save(array $data, ?int $id): void
     {
+        // validate loan fields
         $guitarId = $this->integer($data['guitar_id'] ?? '', 'Guitar', 1);
         $customerId = $this->integer($data['customer_id'] ?? '', 'Customer', 1);
         $loanDate = $this->date($data['loan_date'] ?? '', 'Loan date');
@@ -41,6 +46,7 @@ final class Loan extends Model
         }
 
         $this->transaction(function () use ($id, $guitarId, $customerId, $loanDate, $dueDate, $returnDate, $cost): void {
+            // release previous reservation
             if ($id !== null) {
                 $previous = $this->lockedLoan($id);
                 $previousReservation = $previous['return_date'] === null ? (int) $previous['guitar_id'] : null;
@@ -52,6 +58,7 @@ final class Loan extends Model
                 $this->changeReservation($previousReservation, $reservation);
             }
 
+            // calculate total cost
             $total = $cost;
             if ($total === '') {
                 $guitar = $this->one('SELECT daily_rate FROM guitars WHERE id = ?', [$guitarId]);
@@ -59,6 +66,7 @@ final class Loan extends Model
                 $total = $this->money(number_format($days * (float) $guitar['daily_rate'], 2, '.', ''), 'Total cost');
             }
 
+            // insert or update loan
             $fields = [$guitarId, $customerId, $loanDate, $dueDate, $returnDate, $total];
             if ($id === null) {
                 $this->run(
@@ -76,6 +84,7 @@ final class Loan extends Model
         });
     }
 
+    // return loan and restore stock
     public function returnLoan(int $id): void
     {
         $this->transaction(function () use ($id): void {
@@ -90,6 +99,7 @@ final class Loan extends Model
         });
     }
 
+    // delete loan and restore stock
     public function delete(int $id): void
     {
         $this->transaction(function () use ($id): void {
@@ -101,11 +111,13 @@ final class Loan extends Model
         });
     }
 
+    // fetch loan with row lock
     private function lockedLoan(int $id): array
     {
         return $this->one('SELECT * FROM loans WHERE id = ? FOR UPDATE', [$id]);
     }
 
+    // apply available stock changes
     private function changeReservation(?int $release, ?int $reserve): void
     {
         $changes = [];
@@ -117,6 +129,7 @@ final class Loan extends Model
         }
         // Take guitar locks in ID order when a loan switches instruments.
         ksort($changes);
+        // update each guitar stock
         foreach ($changes as $guitarId => $delta) {
             $changed = $this->run(
                 'UPDATE guitars SET available_stock = available_stock + ?
@@ -129,6 +142,7 @@ final class Loan extends Model
         }
     }
 
+    // validate date format
     private function date(string $value, string $label): string
     {
         $parts = explode('-', $value);

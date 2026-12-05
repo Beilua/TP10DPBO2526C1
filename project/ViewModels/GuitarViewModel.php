@@ -2,19 +2,24 @@
 
 declare(strict_types=1);
 
+// guitar view model
 final class GuitarViewModel extends EntityViewModel
 {
+    // guitar page settings
     protected const ENTITY = 'guitars';
     protected const LABEL = 'Guitar';
     protected const TITLE = 'Guitar Inventory';
 
+    // store guitar and type models
     public function __construct(private Guitar $guitars, private GuitarType $types, string $token)
     {
         parent::__construct($guitars, $token);
     }
 
+    // render guitar row
     protected function row(array $record): string
     {
+        // show stock availability
         $available = (int) $record['available_stock'] > 0;
         return $this->bind('guitars-row', [
             ...$record,
@@ -27,8 +32,10 @@ final class GuitarViewModel extends EntityViewModel
         ]);
     }
 
+    // render guitar fields
     protected function fields(array $record): string
     {
+        // build select options
         $typeLabels = array_column($this->types->all(), 'name', 'id');
         $conditions = array_combine(Guitar::CONDITIONS, Guitar::CONDITIONS);
         $image = $this->image($record);
@@ -40,12 +47,14 @@ final class GuitarViewModel extends EntityViewModel
         ]);
     }
 
+    // save guitar with uploaded image
     protected function saveRecord(array $data, ?int $id, array $files, string $verb): string
     {
         $this->guitars->save($data, $id, $files['image'] ?? []);
         return self::LABEL . " $verb.";
     }
 
+    // return safe image html
     private function image(array $record): string
     {
         $path = $record['image_path'] ?? '';

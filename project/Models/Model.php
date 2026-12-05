@@ -2,20 +2,25 @@
 
 declare(strict_types=1);
 
+// base model for database access
 abstract class Model
 {
+    // store database connection
     public function __construct(protected PDO $db)
     {
     }
 
+    // declare shared data operations
     abstract public function all(): array;
     abstract public function find(int $id): array;
     abstract public function save(array $data, ?int $id): void;
     abstract public function delete(int $id): void;
 
+    // prepare and run query
     protected function run(string $sql, array $parameters = []): PDOStatement
     {
         $query = $this->db->prepare($sql);
+        // bind each parameter with its type
         foreach ($parameters as $index => $value) {
             $type = match (true) {
                 is_int($value) => PDO::PARAM_INT,
@@ -27,6 +32,7 @@ abstract class Model
         try {
             $query->execute();
         } catch (PDOException $error) {
+            // translate common database errors
             throw match ((int) ($error->errorInfo[1] ?? 0)) {
                 1062 => new DomainException('That name or email is already registered.'),
                 1451 => new DomainException('This record is still used by another record and cannot be deleted.'),
@@ -38,6 +44,7 @@ abstract class Model
         return $query;
     }
 
+    // fetch single record or fail
     protected function one(string $sql, array $parameters): array
     {
         $record = $this->run($sql, $parameters)->fetch();
@@ -47,6 +54,7 @@ abstract class Model
         return $record;
     }
 
+    // run change and require affected row
     protected function change(string $sql, array $parameters): void
     {
         if ($this->run($sql, $parameters)->rowCount() === 0) {
@@ -54,6 +62,7 @@ abstract class Model
         }
     }
 
+    // validate required text
     protected function required(string $value, string $label, int $maxLength): string
     {
         $value = trim($value);
@@ -63,6 +72,7 @@ abstract class Model
         return $value;
     }
 
+    // validate whole number
     protected function integer(string $value, string $label, int $minimum): int
     {
         $number = filter_var($value, FILTER_VALIDATE_INT, [
@@ -74,6 +84,7 @@ abstract class Model
         return $number;
     }
 
+    // validate money value
     protected function money(string $value, string $label): string
     {
         if (!preg_match('/^\d{1,10}(?:\.\d{1,2})?$/D', $value)) {
@@ -82,6 +93,7 @@ abstract class Model
         return $value;
     }
 
+    // run operation in transaction
     protected function transaction(callable $operation): void
     {
         $this->db->beginTransaction();
