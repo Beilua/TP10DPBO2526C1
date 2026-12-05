@@ -1,8 +1,8 @@
-# Janji
+# Guitar Loan — Sistem Rental Gitar
+
+## Janji
 
 Saya Nabila Attaya Putri Cahyadi dengan NIM 2508355 mengerjakan Tugas Praktikum 10 pada Mata Kuliah Desain dan Pemrograman Berorientasi Objek (DPBO) untuk keberkahan-Nya maka saya tidak melakukan kecurangan seperti yang telah dispesifikasikan. Aamiin
-
-# Guitar Loan — Sistem Rental Gitar
 
 ## Deskripsi Proyek
 
